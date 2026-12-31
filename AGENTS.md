@@ -28,9 +28,9 @@ For the MVP, this will run locally (in a docker container)
 - Use SQLLite local database for the database, creating a new db if it doesn't exist
 - Start and Stop server scripts for Mac, PC, Linux in scripts/
 
-## Starting Point
+## Current State
 
-A working MVP of the frontend has been built and is already in frontend. This is not yet designed for the Docker setup. It's a pure frontend-only demo.
+The MVP is built and runs in Docker: sign-in, a persistent Kanban board, and the AI chat sidebar. See README.md to run and test it, and the AGENTS.md files in backend/, frontend/ and scripts/ for how each part works.
 
 ## Color Scheme
 
