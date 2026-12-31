@@ -15,4 +15,6 @@ Environment variables:
 - `STATIC_DIR`: frontend directory, default `frontend/out`
 - `DATABASE_PATH`: default `backend/data/pm.db`
 
+Checks: `uv run ruff check`, `uv run ruff format --check` and `uv run ty check`.
+
 Tests: `uv run pytest` runs offline. `uv run --env-file ../.env pytest -m live` calls OpenRouter.

@@ -15,9 +15,7 @@ from app.main import app
 
 
 def login(client, username="user", password="password"):
-    return client.post(
-        "/api/login", json={"username": username, "password": password}
-    )
+    return client.post("/api/login", json={"username": username, "password": password})
 
 
 @pytest.fixture

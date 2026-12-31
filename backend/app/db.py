@@ -1,6 +1,6 @@
 import os
 import sqlite3
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Generator
 from contextlib import closing, contextmanager
 from pathlib import Path
 
@@ -25,7 +25,7 @@ CREATE TABLE IF NOT EXISTS boards (
 
 
 @contextmanager
-def connect() -> Iterator[sqlite3.Connection]:
+def connect() -> Generator[sqlite3.Connection]:
     """Open a connection that commits on success and rolls back on error."""
     with closing(sqlite3.connect(DATABASE_PATH)) as connection, connection:
         connection.execute("PRAGMA foreign_keys = ON")

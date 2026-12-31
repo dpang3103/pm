@@ -121,7 +121,9 @@ def ask(board: Board, history: list[Message], message: str) -> Answer:
         return Answer.model_validate_json(content)
     except ValueError as error:
         logger.warning("AI answer did not match the schema: %r", error)
-        raise AIError("The AI assistant gave an invalid answer. Please try again.") from error
+        raise AIError(
+            "The AI assistant gave an invalid answer. Please try again."
+        ) from error
 
 
 def apply(board: Board, operations: list[CreateCard | EditCard | MoveCard]) -> Board:

@@ -30,14 +30,19 @@ After changing or pulling code, run the start script again to rebuild the app, t
 
 You need [uv](https://docs.astral.sh/uv/) and Node.js 24.
 
+`scripts/check.sh` runs every check below except the live AI tests (Mac and Linux). In `frontend/`, first run `npm install` and `npx playwright install chromium`.
+
 In `backend/`:
 
 ```
+uv run ruff check
+uv run ruff format --check
+uv run ty check
 uv run pytest
 uv run --env-file ../.env pytest -m live   # calls OpenRouter
 ```
 
-In `frontend/`, after `npm install` and `npx playwright install chromium`:
+In `frontend/`:
 
 ```
 npm run lint
@@ -49,5 +54,5 @@ npm run test:e2e
 
 - `frontend/`: Next.js site
 - `backend/`: FastAPI server, SQLite database and AI calls
-- `scripts/`: start and stop scripts
+- `scripts/`: start, stop and check scripts
 - `docs/`: [plan](docs/PLAN.md) and [database design](docs/DATABASE.md)

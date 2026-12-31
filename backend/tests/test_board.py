@@ -1,11 +1,11 @@
 import json
 
 import pytest
+from conftest import login
 from fastapi.testclient import TestClient
 
 from app import db
 from app.main import app
-from conftest import login
 
 
 def test_board_requires_sign_in(client):

@@ -18,7 +18,9 @@ def test_creates_a_card(signed_in):
     assert response.status_code == 200, response.text
     board = signed_in.get("/api/board").json()
     assert response.json()["board"] == board
-    titles = [board["cards"][card_id]["title"] for card_id in board["columns"][3]["cardIds"]]
+    titles = [
+        board["cards"][card_id]["title"] for card_id in board["columns"][3]["cardIds"]
+    ]
     assert "Book venue" in titles
 
 

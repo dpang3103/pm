@@ -10,9 +10,13 @@ Read the `AGENTS.md` in `backend/`, `frontend/` or `scripts/` before changing co
 
 Run the whole app with `scripts/start.sh` (rebuilds the image, serves http://localhost:8000) and stop it with `scripts/stop.sh`.
 
+Before finishing a change, run `scripts/check.sh`: all lint, format, type and test checks except the live AI tests.
+
 In `backend/`:
 
 ```
+uv run ruff check --fix && uv run ruff format      # fix lint and formatting
+uv run ty check
 uv run pytest                                      # offline; excludes live tests
 uv run pytest tests/test_board.py -k <name>        # single test
 uv run --env-file ../.env pytest -m live           # calls OpenRouter; run after changing app/ai.py

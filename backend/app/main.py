@@ -56,12 +56,12 @@ CurrentUser = Annotated[str, Depends(current_user)]
 
 
 @app.get("/api/health")
-def health():
+def health() -> dict[str, str]:
     return {"status": "ok"}
 
 
 @app.post("/api/login")
-def login(credentials: Credentials, request: Request):
+def login(credentials: Credentials, request: Request) -> dict[str, str]:
     if (credentials.username, credentials.password) != (USERNAME, PASSWORD):
         raise HTTPException(401, "Incorrect username or password")
     request.session["username"] = credentials.username
@@ -69,12 +69,12 @@ def login(credentials: Credentials, request: Request):
 
 
 @app.post("/api/logout", status_code=204)
-def logout(request: Request):
+def logout(request: Request) -> None:
     request.session.clear()
 
 
 @app.get("/api/me")
-def me(username: CurrentUser):
+def me(username: CurrentUser) -> dict[str, str]:
     return {"username": username}
 
 

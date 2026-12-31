@@ -47,7 +47,13 @@ def column_cards(board, index):
 
 
 def create(title="New", column="col-backlog", position=None):
-    return {"type": "create", "columnId": column, "title": title, "details": "D", "position": position}
+    return {
+        "type": "create",
+        "columnId": column,
+        "title": title,
+        "details": "D",
+        "position": position,
+    }
 
 
 def move(card, column, position=None):
@@ -82,7 +88,12 @@ def test_create(signed_in, model):
     model.answer(create("Last"), create("First", position=0))
     board = chat(signed_in).json()["board"]
     titles = [board["cards"][card_id]["title"] for card_id in column_cards(board, 0)]
-    assert titles == ["First", "Align roadmap themes", "Gather customer signals", "Last"]
+    assert titles == [
+        "First",
+        "Align roadmap themes",
+        "Gather customer signals",
+        "Last",
+    ]
     assert signed_in.get("/api/board").json() == board
 
 
