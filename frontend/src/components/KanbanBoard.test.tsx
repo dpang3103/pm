@@ -182,4 +182,38 @@ describe("KanbanBoard", () => {
     expect(screen.getByText("Renamed it.")).toBeInTheDocument();
     expect(column.parentElement).not.toHaveAttribute("inert");
   });
+
+  it("shows an error when sign-out fails", async () => {
+    await renderBoard();
+    onSignOut.mockRejectedValue(new Error("Broken"));
+    await userEvent.click(screen.getByRole("button", { name: "Sign out" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Could not sign out"
+    );
+  });
+
+  it("keeps the AI's changes to a card whose edit form is open", async () => {
+    const column = await renderBoard();
+    vi.mocked(sendChat).mockResolvedValue({
+      reply: "Done.",
+      board: {
+        ...board,
+        cards: { "card-1": { id: "card-1", title: "By AI", details: "By AI" } },
+      },
+    });
+    await userEvent.click(
+      within(column).getByRole("button", { name: "Edit Existing" })
+    );
+    await userEvent.type(within(column).getByLabelText("Details"), " typed");
+    await userEvent.click(screen.getByRole("button", { name: "Ask AI" }));
+    await userEvent.type(screen.getByLabelText("Message"), "Edit it{Enter}");
+    await screen.findByText("Done.");
+    await userEvent.click(within(column).getByRole("button", { name: "Save" }));
+    // The untouched title follows the AI; the details being typed are kept
+    expect(lastSaved().cards["card-1"]).toEqual({
+      id: "card-1",
+      title: "By AI",
+      details: "Text typed",
+    });
+  });
 });

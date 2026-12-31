@@ -1,10 +1,10 @@
 import logging
 import os
-from typing import Literal
+from typing import Annotated, Literal
 from uuid import uuid4
 
 import httpx
-from pydantic import BaseModel, ConfigDict
+from pydantic import AfterValidator, BaseModel, ConfigDict
 
 from app.models import Board, Card, Column
 
@@ -41,6 +41,15 @@ class Message(BaseModel):
     content: str
 
 
+def check_title(title: str) -> str:
+    if not title.strip():
+        raise ValueError("Title is blank")
+    return title
+
+
+Title = Annotated[str, AfterValidator(check_title)]
+
+
 class Strict(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -48,7 +57,7 @@ class Strict(BaseModel):
 class CreateCard(Strict):
     type: Literal["create"]
     columnId: str
-    title: str
+    title: Title
     details: str
     position: int | None
 
@@ -56,7 +65,7 @@ class CreateCard(Strict):
 class EditCard(Strict):
     type: Literal["edit"]
     cardId: str
-    title: str
+    title: Title
     details: str
 
 
@@ -83,7 +92,7 @@ def complete(messages: list[dict], **options) -> str:
         )
         response.raise_for_status()
         content = response.json()["choices"][0]["message"]["content"]
-    except (httpx.HTTPError, LookupError, ValueError) as error:
+    except (httpx.HTTPError, LookupError, TypeError, ValueError) as error:
         logger.warning("AI call failed: %r", error)
         raise AIError("The AI assistant is unavailable. Please try again.") from error
     if not content:

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import clsx from "clsx";
@@ -16,8 +16,24 @@ const actionClass =
 
 export const KanbanCard = ({ card, onEdit, onDelete }: KanbanCardProps) => {
   const [isEditing, setIsEditing] = useState(false);
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } =
-    useSortable({ id: card.id, disabled: { draggable: isEditing } });
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    setActivatorNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: card.id, disabled: { draggable: isEditing } });
+
+  // Marking the card as the activator keeps keys pressed on its buttons from starting a drag
+  const setRefs = useCallback(
+    (node: HTMLElement | null) => {
+      setNodeRef(node);
+      setActivatorNodeRef(node);
+    },
+    [setNodeRef, setActivatorNodeRef]
+  );
 
   const style = {
     transform: CSS.Transform.toString(transform),
@@ -26,7 +42,7 @@ export const KanbanCard = ({ card, onEdit, onDelete }: KanbanCardProps) => {
 
   return (
     <article
-      ref={setNodeRef}
+      ref={setRefs}
       style={style}
       className={clsx(
         "rounded-2xl border border-transparent bg-white px-4 py-4 shadow-[0_12px_24px_rgba(3,33,71,0.08)]",

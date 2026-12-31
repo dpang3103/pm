@@ -14,6 +14,8 @@ const request = async (method: string, path: string, body?: unknown) => {
     method,
     headers: { "Content-Type": "application/json" },
     body: body === undefined ? undefined : JSON.stringify(body),
+  }).catch(() => {
+    throw new Error("Could not reach the server. Please try again.");
   });
   if (!response.ok) {
     const { detail } = await response.json().catch(() => ({ detail: null }));

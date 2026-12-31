@@ -4,13 +4,14 @@ import { useEffect, useRef, useState } from "react";
 import {
   DndContext,
   DragOverlay,
+  KeyboardSensor,
   PointerSensor,
   useSensor,
   useSensors,
-  closestCorners,
   type DragEndEvent,
   type DragStartEvent,
 } from "@dnd-kit/core";
+import { sortableKeyboardCoordinates } from "@dnd-kit/sortable";
 import clsx from "clsx";
 import { ChatSidebar } from "@/components/ChatSidebar";
 import { KanbanColumn } from "@/components/KanbanColumn";
@@ -22,10 +23,11 @@ import {
   sendChat,
   type ChatMessage,
 } from "@/lib/api";
+import { findDropTarget } from "@/lib/collision";
 import { createId, moveCard, type BoardData } from "@/lib/kanban";
 
 type KanbanBoardProps = {
-  onSignOut: () => void;
+  onSignOut: () => Promise<void>;
   onSessionExpired: () => void;
 };
 
@@ -44,6 +46,9 @@ export const KanbanBoard = ({
   const sensors = useSensors(
     useSensor(PointerSensor, {
       activationConstraint: { distance: 6 },
+    }),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
     })
   );
 
@@ -113,7 +118,11 @@ export const KanbanBoard = ({
 
   const handleSignOut = async () => {
     await saveQueue.current;
-    onSignOut();
+    try {
+      await onSignOut();
+    } catch {
+      setError("Could not sign out. Please try again.");
+    }
   };
 
   const handleDragStart = (event: DragStartEvent) => {
@@ -248,7 +257,7 @@ export const KanbanBoard = ({
 
         <DndContext
           sensors={sensors}
-          collisionDetection={closestCorners}
+          collisionDetection={findDropTarget(board.columns)}
           onDragStart={handleDragStart}
           onDragEnd={handleDragEnd}
         >

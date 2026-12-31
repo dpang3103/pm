@@ -14,6 +14,7 @@ def model(monkeypatch):
 
     class Model:
         content = ""
+        body = None
         status = 200
         request = None
         during_call = staticmethod(lambda: None)
@@ -28,7 +29,7 @@ def model(monkeypatch):
         model.during_call()
         return httpx.Response(
             model.status,
-            json={"choices": [{"message": {"content": model.content}}]},
+            json=model.body or {"choices": [{"message": {"content": model.content}}]},
             request=httpx.Request("POST", url),
         )
 
@@ -113,6 +114,8 @@ def test_move(signed_in, model):
         create(column="nope"),
         {"type": "edit", "cardId": "nope", "title": "T", "details": "D"},
         {"type": "delete", "cardId": "card-1"},
+        create(title=" "),
+        {"type": "edit", "cardId": "card-1", "title": "", "details": "D"},
     ],
 )
 def test_bad_operation_changes_nothing(signed_in, model, bad):
@@ -128,6 +131,14 @@ def test_malformed_answer(signed_in, model, content):
     model.content = content
     assert chat(signed_in).status_code == 502
     assert signed_in.get("/api/board").json() == SEED
+
+
+@pytest.mark.parametrize(
+    "body", [{"error": {}}, {"choices": None}, {"choices": [{"message": None}]}]
+)
+def test_malformed_response(signed_in, model, body):
+    model.body = body
+    assert chat(signed_in).status_code == 502
 
 
 def test_upstream_error(signed_in, model):

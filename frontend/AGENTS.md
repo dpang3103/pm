@@ -8,6 +8,7 @@ Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4 and dnd-kit. A sin
 - `src/app/layout.tsx`: fonts (Space Grotesk for display, Manrope for body) and metadata
 - `src/app/globals.css`: project colors as CSS variables; use these rather than hex values
 - `src/lib/kanban.ts`: `Card`, `Column` and `BoardData` types, `moveCard`, `createId`
+- `src/lib/collision.ts`: works out where a dragged card will drop
 - `src/lib/api.ts`: backend API calls
 - `src/components/LoginForm.tsx`: sign-in form
 - `src/components/KanbanBoard.tsx`: owns board state, drag and drop, the save queue and AI chat calls

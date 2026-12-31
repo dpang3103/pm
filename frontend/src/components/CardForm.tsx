@@ -15,8 +15,11 @@ export const CardForm = ({
   onSubmit,
   onCancel,
 }: CardFormProps) => {
-  const [title, setTitle] = useState(initialTitle);
-  const [details, setDetails] = useState(initialDetails);
+  // Null until typed in, so an untouched field follows changes the AI makes
+  const [typedTitle, setTitle] = useState<string | null>(null);
+  const [typedDetails, setDetails] = useState<string | null>(null);
+  const title = typedTitle ?? initialTitle;
+  const details = typedDetails ?? initialDetails;
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();

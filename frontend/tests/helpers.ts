@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { expect, type Page } from "@playwright/test";
 
-const seed = JSON.parse(
+export const seed = JSON.parse(
   readFileSync(path.join(__dirname, "../../backend/app/seed.json"), "utf8")
 );
 
@@ -31,4 +31,13 @@ export const saveAndReload = async (page: Page, action: () => Promise<void>) => 
   await action();
   expect((await saved).ok()).toBe(true);
   await page.reload();
+};
+
+/** Drag a card to a point on the page. */
+export const dragTo = async (page: Page, cardId: string, x: number, y: number) => {
+  const box = (await page.getByTestId(`card-${cardId}`).boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + 20);
+  await page.mouse.down();
+  await page.mouse.move(x, y, { steps: 12 });
+  await page.mouse.up();
 };
