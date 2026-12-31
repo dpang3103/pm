@@ -176,3 +176,6 @@ cython_debug/
 
 # Local database
 backend/data/
+
+# Local code reviews
+docs/reviews/
